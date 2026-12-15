@@ -6,7 +6,8 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+
+from fastapi import FastAPI, File, HTTPException, UploadFile, Request
 from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
@@ -149,3 +150,13 @@ async def recognize(image: UploadFile = File(...)) -> dict[str, Any]:
         await image.close()
         if temp_path:
             Path(temp_path).unlink(missing_ok=True)
+
+@app.post("/api/v1/ocr/debug-upload")
+async def debug_upload(image: UploadFile = File(...)):
+    contents = await image.read()
+
+    return {
+        "imageFilename": image.filename,
+        "imageContentType": image.content_type,
+        "imageSize": len(contents)
+    }

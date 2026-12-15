@@ -24,7 +24,7 @@ spring:
           issuer-uri: ${FIREBASE_ISSUER_URI:https://securetoken.google.com/demo-smart-ocr}
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:8081}
   error:
     include-message: never
 
@@ -33,6 +33,10 @@ smart-ocr:
     project-id: ${FIREBASE_PROJECT_ID:demo-smart-ocr}
   ocr:
     tesseract-command: ${SMART_OCR_OCR_TESSERACT_COMMAND:tesseract}
+    #engine: tesseract
+    engine: PaddleOCR
+  ai-service:
+    base-url: ${SMART_OCR_AI_SERVICE_URL:http://localhost:8001}
 
 management:
   endpoints:
@@ -46,4 +50,7 @@ management:
 
 logging:
   level:
-    org.springframework.security: INFO
+    org.springframework.http.converter: TRACE
+    org.springframework.web.client: DEBUG
+    org.springframework.web.reactive.function.client: DEBUG
+    org.springframework.security: TRACE

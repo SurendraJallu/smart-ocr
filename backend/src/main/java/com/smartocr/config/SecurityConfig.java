@@ -1,3 +1,4 @@
+
 package com.smartocr.config;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -26,10 +27,15 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/health", "/actuator/health/**").permitAll()
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
+                .requestMatchers("/api/v1/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/ocr/paddle/recognize").permitAll()
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/ocr/recognize").permitAll()
+                .anyRequest().authenticated())
+
+                .oauth2ResourceServer(oauth2 ->
+                        oauth2.jwt(Customizer.withDefaults()))
                 .build();
     }
 
@@ -37,17 +43,31 @@ public class SecurityConfig {
     JwtDecoder jwtDecoder(
             @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}") String issuer,
             @Value("${smart-ocr.firebase.project-id}") String projectId) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(FIREBASE_JWKS_URI).build();
-        OAuth2TokenValidator<Jwt> issuerValidator = JwtValidators.createDefaultWithIssuer(issuer);
+
+        NimbusJwtDecoder decoder =
+                NimbusJwtDecoder.withJwkSetUri(FIREBASE_JWKS_URI).build();
+
+        OAuth2TokenValidator<Jwt> issuerValidator =
+                JwtValidators.createDefaultWithIssuer(issuer);
+
         OAuth2TokenValidator<Jwt> audienceValidator = token ->
                 token.getAudience().contains(projectId)
                         ? OAuth2TokenValidatorResult.success()
                         : OAuth2TokenValidatorResult.failure(
-                                new OAuth2Error("invalid_token", "Required Firebase audience is missing", null));
+                                new OAuth2Error(
+                                        "invalid_token",
+                                        "Required Firebase audience is missing",
+                                        null
+                                )
+                        );
+
         decoder.setJwtValidator(token -> {
             var issuerResult = issuerValidator.validate(token);
-            return issuerResult.hasErrors() ? issuerResult : audienceValidator.validate(token);
+            return issuerResult.hasErrors()
+                    ? issuerResult
+                    : audienceValidator.validate(token);
         });
+
         return decoder;
     }
 }
