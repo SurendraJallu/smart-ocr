@@ -27,6 +27,7 @@ concurrency:
 
 jobs:
   analyze-test-build:
+    if: ${{ hashFiles('mobile/pubspec.yaml') != '' }}
     name: Flutter analyze, test and Android demo APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
