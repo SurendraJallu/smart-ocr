@@ -25,11 +25,11 @@ The public API remains `POST /api/v1/ocr/recognize`. Mobile clients call Spring 
 1. Copy `.env.example` to `.env`.
 2. Change `POSTGRES_PASSWORD` and set the same value in `DATABASE_PASSWORD`.
 3. Stop any existing local processes using ports 8081 and 8001. PostgreSQL Compose uses host port 5433 to avoid colliding with a local PostgreSQL service.
-4. Run `docker compose up --build`.
+4. Run `docker compose build --no-cache ai-service` once to guarantee a fresh pinned OCR image, then run `docker compose up -d --build`.
 5. Open:
    - API health: http://localhost:8081/api/v1/health
    - Spring Swagger: http://localhost:8081/swagger-ui/index.html
-   - AI health: http://localhost:8001/health
+   - AI health: http://localhost:8001/health (reports the installed PaddlePaddle and PaddleOCR versions)
    - AI Swagger: http://localhost:8001/docs
 
 The first PaddleOCR request downloads model files. They are persisted in Docker volumes. The service is configured for CPU inference with oneDNN disabled to avoid the PaddlePaddle 3.3.x PIR/oneDNN crash observed in CPU inference. PaddlePaddle is pinned to 3.2.2 for reproducibility.
