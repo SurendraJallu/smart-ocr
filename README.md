@@ -25,7 +25,7 @@ The public API remains `POST /api/v1/ocr/recognize`. Mobile clients call Spring 
 2. Change `POSTGRES_PASSWORD` and set the same value in `DATABASE_PASSWORD`.
 3. Run `docker compose up --build`.
 4. Open:
-   - API health: http://localhost:8081/api/v1/health
+   - PostgreSQL is exposed on host port 5433 (container port 5432) to avoid colliding with an existing local PostgreSQL service.\n   - API health: http://localhost:8081/api/v1/health
    - Swagger: http://localhost:8081/swagger-ui/index.html
    - AI health: http://localhost:8001/health
    - AI Swagger: http://localhost:8001/docs
