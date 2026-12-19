@@ -16,7 +16,10 @@ services:
       retries: 20
 
   ai-service:
-    build: ./ai-service
+    image: smart-ocr-ai-service:clean-v1
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
     environment:
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-10485760}
       OCR_LANG: ${OCR_LANG:-en}
