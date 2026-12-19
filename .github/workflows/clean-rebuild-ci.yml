@@ -1,5 +1,9 @@
 name: Smart OCR clean rebuild CI
 
+concurrency:
+  group: smart-ocr-clean-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, rebuild/clean-smart-ocr-v1]
