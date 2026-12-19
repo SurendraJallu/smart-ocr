@@ -1,0 +1,31 @@
+server:
+  port: ${SERVER_PORT:8081}
+spring:
+  application:
+    name: smart-ocr-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/smart_ocr}
+    username: ${DATABASE_USERNAME:smart_ocr}
+    password: ${DATABASE_PASSWORD:change_this_local_password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: ${MAX_UPLOAD_BYTES:10485760}
+      max-request-size: ${MAX_UPLOAD_BYTES:10485760}
+ai-service:
+  base-url: ${SMART_OCR_AI_SERVICE_URL:http://localhost:8001}
+  connect-timeout: 5s
+  read-timeout: 180s
+logging:
+  level:
+    com.smartocr: INFO
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
