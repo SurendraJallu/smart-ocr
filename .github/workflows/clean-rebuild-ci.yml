@@ -40,6 +40,12 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Generate native runner folders
+        run: |
+          flutter create --project-name smart_ocr_mobile --org com.smartocr --platforms=android,ios /tmp/smart_ocr_mobile_platforms
+          cp -R /tmp/smart_ocr_mobile_platforms/android mobile/android
+          cp -R /tmp/smart_ocr_mobile_platforms/ios mobile/ios
+          cp /tmp/smart_ocr_mobile_platforms/.metadata mobile/.metadata
       - name: Resolve Flutter packages
         working-directory: mobile
         run: flutter pub get
