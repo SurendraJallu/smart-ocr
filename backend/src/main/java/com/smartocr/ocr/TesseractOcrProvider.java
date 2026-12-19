@@ -36,17 +36,20 @@ public class TesseractOcrProvider implements OcrProvider {
     @Override
     public OcrProviderResult recognize(MultipartFile image) {
         Path input = null;
+        Path output = null;
         Path errorLog = null;
         try {
             String original = image.getOriginalFilename() == null ? "upload.png" : image.getOriginalFilename();
             String suffix = original.lastIndexOf('.') >= 0 ? original.substring(original.lastIndexOf('.')) : ".img";
             input = Files.createTempFile("smart-ocr-", suffix);
+            output = Files.createTempFile("smart-ocr-tesseract-", ".txt");
             errorLog = Files.createTempFile("smart-ocr-tesseract-", ".log");
             Files.write(input, image.getBytes());
 
             Process process = new ProcessBuilder(
                     command, input.toAbsolutePath().toString(), "stdout",
                     "-l", language, "--psm", Integer.toString(pageSegmentationMode))
+                    .redirectOutput(output.toFile())
                     .redirectError(errorLog.toFile())
                     .start();
 
@@ -55,7 +58,7 @@ public class TesseractOcrProvider implements OcrProvider {
                 process.destroyForcibly();
                 throw new OcrProviderException("Tesseract timed out after " + timeout);
             }
-            String text = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+            String text = Files.readString(output, StandardCharsets.UTF_8).trim();
             if (process.exitValue() != 0) {
                 String diagnostic = Files.readString(errorLog, StandardCharsets.UTF_8);
                 throw new OcrProviderException("Tesseract failed (exit " + process.exitValue() + "): " + diagnostic);
@@ -71,6 +74,7 @@ public class TesseractOcrProvider implements OcrProvider {
             throw new OcrProviderException("Could not execute Tesseract. Verify the executable path and installation.", ex);
         } finally {
             try { if (input != null) Files.deleteIfExists(input); } catch (IOException ignored) { }
+            try { if (output != null) Files.deleteIfExists(output); } catch (IOException ignored) { }
             try { if (errorLog != null) Files.deleteIfExists(errorLog); } catch (IOException ignored) { }
         }
     }
