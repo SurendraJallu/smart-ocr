@@ -23,8 +23,9 @@ The public API remains `POST /api/v1/ocr/recognize`. Mobile clients call Spring 
 
 1. Copy `.env.example` to `.env`.
 2. Change `POSTGRES_PASSWORD` and set the same value in `DATABASE_PASSWORD`.
-3. Run `docker compose up --build`.
-4. Open:
+3. Stop any existing local Spring Boot/Python processes using ports 8081 and 8001. PostgreSQL Compose uses host port 5433, so it does not compete for 5432.
+4. Run `docker compose up --build`.
+5. Open:
    - PostgreSQL is exposed on host port 5433 (container port 5432) to avoid colliding with an existing local PostgreSQL service.\n   - API health: http://localhost:8081/api/v1/health
    - Swagger: http://localhost:8081/swagger-ui/index.html
    - AI health: http://localhost:8001/health
