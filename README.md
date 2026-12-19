@@ -61,7 +61,7 @@ mvn spring-boot:run
 For a host-run backend, set `SMART_OCR_AI_SERVICE_URL=http://localhost:8001`. Default PostgreSQL URL: `jdbc:postgresql://localhost:5432/smart_ocr`.
 
 ### Flutter
-Install Flutter and platform tooling:
+Install Flutter and platform tooling. This repository includes the Dart app source; generate the native Android/iOS runner folders once on Windows with `mobile\\bootstrap_windows.bat` (or run the equivalent `flutter create` command). Then:
 
 ```cmd
 cd mobile
