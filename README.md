@@ -1,21 +1,22 @@
 # Smart OCR — clean rebuild
 
-A modular OCR application with a Spring Boot API, Python FastAPI/PaddleOCR service, PostgreSQL persistence, and Flutter mobile client.
+A modular OCR application with Java 25 / Spring Boot, Python FastAPI + PaddleOCR, PostgreSQL, and Flutter for Android/iOS.
 
 ## Architecture
 
 ```text
-Flutter (Android/iOS) -> Spring Boot API :8081 -> FastAPI/PaddleOCR :8001
-                                  |
-                                  +----------> PostgreSQL :5432
+Flutter (Android/iOS) -> Spring Boot API :8081 -> selected OCR provider
+                                  |                 |-- PaddleOCR via FastAPI :8001 (default)
+                                  |                 |-- Tesseract CLI (local fallback/provider)
+                                  +----------> PostgreSQL
 ```
 
-The public API remains `POST /api/v1/ocr/recognize`. Mobile clients call Spring Boot only. Spring Boot owns validation, persistence, and the stable response contract; Python is an internal OCR provider.
+The public API remains `POST /api/v1/ocr/recognize`. Mobile clients call Spring Boot only. Spring Boot owns validation, persistence, and the stable response contract. The provider is selected by configuration; clients do not need a different endpoint.
 
 ## Repository layout
 
-- `backend/` — Java 21, Spring Boot REST API, PostgreSQL persistence and tests.
-- `ai-service/` — Python 3.12, FastAPI, PaddleOCR.
+- `backend/` — Java 25, Spring Boot 3.5.16 REST API, PostgreSQL persistence, Paddle and Tesseract providers.
+- `ai-service/` — Python 3.12, FastAPI, PaddleOCR CPU inference.
 - `mobile/` — Flutter client for Android and iOS.
 - `docker-compose.yml` — PostgreSQL, AI service and API.
 
@@ -23,60 +24,26 @@ The public API remains `POST /api/v1/ocr/recognize`. Mobile clients call Spring 
 
 1. Copy `.env.example` to `.env`.
 2. Change `POSTGRES_PASSWORD` and set the same value in `DATABASE_PASSWORD`.
-3. Stop any existing local Spring Boot/Python processes using ports 8081 and 8001. PostgreSQL Compose uses host port 5433, so it does not compete for 5432.
+3. Stop any existing local processes using ports 8081 and 8001. PostgreSQL Compose uses host port 5433 to avoid colliding with a local PostgreSQL service.
 4. Run `docker compose up --build`.
 5. Open:
-   - PostgreSQL is exposed on host port 5433 (container port 5432) to avoid colliding with an existing local PostgreSQL service.\n   - API health: http://localhost:8081/api/v1/health
-   - Swagger: http://localhost:8081/swagger-ui/index.html
+   - API health: http://localhost:8081/api/v1/health
+   - Spring Swagger: http://localhost:8081/swagger-ui/index.html
    - AI health: http://localhost:8001/health
    - AI Swagger: http://localhost:8001/docs
 
-The first OCR request may take longer while PaddleOCR downloads/loads model files.
+The first PaddleOCR request downloads model files. They are persisted in Docker volumes. The service is configured for CPU inference with oneDNN disabled to avoid the PaddlePaddle 3.3.x PIR/oneDNN crash observed in CPU inference. PaddlePaddle is pinned to 3.2.2 for reproducibility.
 
-## Run locally on Windows
+## OCR provider selection
 
-### PostgreSQL
-Run PostgreSQL 16 and create the database/user configured in `backend/src/main/resources/application.yml`. Keep only one PostgreSQL server bound to port 5432.
+The default is PaddleOCR. Set `OCR_PROVIDER=tesseract` in `.env` to use Tesseract instead. Both providers serve the same public endpoint: `POST /api/v1/ocr/recognize`.
 
-### Python AI service
-Use 64-bit Python 3.12:
-
-```cmd
-cd ai-service
-py -3.12 -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8001
-```
-
-### Spring Boot
-Use JDK 21 and Maven 3.9+:
-
-```cmd
-cd backend
-mvn clean verify
-mvn spring-boot:run
-```
-
-For a host-run backend, set `SMART_OCR_AI_SERVICE_URL=http://localhost:8001`. Default PostgreSQL URL: `jdbc:postgresql://localhost:5432/smart_ocr`.
-
-### Flutter
-Install Flutter and platform tooling. This repository includes the Dart app source; generate the native Android/iOS runner folders once on Windows with `mobile\\bootstrap_windows.bat` (or run the equivalent `flutter create` command). Then:
-
-```cmd
-cd mobile
-flutter pub get
-flutter analyze
-flutter run
-```
-
-Android emulator API URL: `http://10.0.2.2:8081`. For a physical phone, use the computer's LAN IP. iOS simulator can use `http://localhost:8081`.
+Tesseract is installed in the backend Docker image with the English language pack. Configure `TESSERACT_COMMAND`, `TESSERACT_LANGUAGE`, `TESSERACT_PSM`, and `TESSERACT_TIMEOUT` if needed. Tesseract is a separate provider selection, not an automatic accuracy fallback; choose it explicitly. PaddleOCR remains the default.
 
 ## OCR API
 
-`POST /api/v1/ocr/recognize`
-
+- Method: `POST`
+- Path: `/api/v1/ocr/recognize`
 - Content type: `multipart/form-data`
 - Required part: `image`
 - Accepted formats: JPEG, PNG, WEBP, TIFF, BMP
@@ -86,21 +53,18 @@ Android emulator API URL: `http://10.0.2.2:8081`. For a physical phone, use the 
 curl -X POST http://localhost:8081/api/v1/ocr/recognize -F "image=@sample.jpg"
 ```
 
-Response includes extracted text, language, engine, and per-line confidence/bounding boxes.
+Response includes extracted text, language, engine, and per-line confidence/bounding boxes when supplied by the provider.
 
-## Reliability and extension points
+## Local development
 
-- OCR provider interface isolates PaddleOCR from the public API.
-- Spring forwards uploads with a dedicated `RestTemplate` and `HttpEntity` multipart part. It does not manually build boundaries or log/consume request bodies.
-- FastAPI validates upload size and image decoding before model invocation.
-- Model initialization is lazy and thread-safe.
-- PostgreSQL stores result metadata and extracted text; image bytes are not stored.
-- Hosted vision/LLM processing is an explicit future adapter boundary and is not enabled by default.
+Use JDK 25 and Maven 3.9+. Python service uses 64-bit Python 3.12. For local Tesseract provider execution, install Tesseract OCR and ensure `tesseract.exe` is on PATH.
 
 ## Verification
 
-- Backend: `mvn verify`
+- Backend: `mvn clean verify` (JDK 25)
 - AI service: `pytest`
-- Mobile: `flutter analyze`
+- Mobile: `flutter analyze` and Android debug APK build
+
+The CI workflow verifies Java 25 backend tests, Python API tests, Flutter analysis and Android APK build. It also installs Tesseract on the backend runner.
 
 Never commit real credentials. Change the local database password before exposing services outside your development machine.
