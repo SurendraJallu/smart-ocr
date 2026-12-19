@@ -1,13 +1,12 @@
 services:
   postgres:
     image: postgres:16
-    container_name: smart-ocr-postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-smart_ocr}
       POSTGRES_USER: ${POSTGRES_USER:-smart_ocr}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_local_password}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - smart_ocr_pgdata:/var/lib/postgresql/data
     healthcheck:
