@@ -17,7 +17,6 @@
 **/build/
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
-**/pubspec.lock
 
 # OS
 .DS_Store
