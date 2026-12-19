@@ -19,9 +19,13 @@ xcopy "%TEMP_PROJECT%\android" "%ROOT%android" /E /I /Y >nul
 xcopy "%TEMP_PROJECT%\ios" "%ROOT%ios" /E /I /Y >nul
 copy /Y "%TEMP_PROJECT%\.metadata" "%ROOT%.metadata" >nul
 
-echo Flutter Android and iOS platform folders generated.
-echo For local Android HTTP testing, set android:usesCleartextTraffic="true" on the application element in android\app\src\main\AndroidManifest.xml.
-echo For iOS local HTTP testing, add the development ATS exception to ios\Runner\Info.plist. Use HTTPS outside local development.
+powershell -NoProfile -Command "$p='%ROOT%android\app\src\main\AndroidManifest.xml'; $x=Get-Content -Raw $p; if($x -notmatch 'android.permission.INTERNET'){ $x=$x -replace '<application','<uses-permission android:name=""android.permission.INTERNET"" />' + [Environment]::NewLine + '<application' }; $x=$x -replace '<application','<application android:usesCleartextTraffic=""true""'; Set-Content -Path $p -Value $x"
+if errorlevel 1 exit /b 1
+python "%ROOT%scripts\patch_dev_plist.py"
+if errorlevel 1 exit /b 1
+
+echo Flutter Android and iOS platform folders generated and configured for local HTTP development.
+echo IMPORTANT: These HTTP exceptions are for local development only. Use HTTPS and remove them before production.
 echo.
 echo Next:
 echo   cd /d "%ROOT%"
