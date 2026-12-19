@@ -111,7 +111,6 @@ def run_ocr(image_path: str) -> dict[str, Any]:
     }
 
 
-@app.get("/health")
 def _package_version(package: str) -> str | None:
     try:
         return version(package)
