@@ -15,7 +15,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(InvalidImageException.class)
     public ResponseEntity<Map<String, String>> invalidImage(InvalidImageException ex) {
-        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+        return ResponseEntity.badRequest()
                 .body(Map.of("error", "INVALID_IMAGE", "message", ex.getMessage()));
     }
 
