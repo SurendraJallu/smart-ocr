@@ -19,7 +19,7 @@ xcopy "%TEMP_PROJECT%\android" "%ROOT%android" /E /I /Y >nul
 xcopy "%TEMP_PROJECT%\ios" "%ROOT%ios" /E /I /Y >nul
 copy /Y "%TEMP_PROJECT%\.metadata" "%ROOT%.metadata" >nul
 
-powershell -NoProfile -Command "$p='%ROOT%android\app\src\main\AndroidManifest.xml'; $x=Get-Content -Raw $p; if($x -notmatch 'android.permission.INTERNET'){ $x=$x -replace '<application','<uses-permission android:name=""android.permission.INTERNET"" />' + [Environment]::NewLine + '<application' }; $x=$x -replace '<application','<application android:usesCleartextTraffic=""true""'; Set-Content -Path $p -Value $x"
+python "%ROOT%scripts\patch_dev_platforms.py"
 if errorlevel 1 exit /b 1
 python "%ROOT%scripts\patch_dev_plist.py"
 if errorlevel 1 exit /b 1
