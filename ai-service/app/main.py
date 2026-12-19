@@ -17,7 +17,7 @@ MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
 OCR_LANG = os.getenv("OCR_LANG", "en")
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "TIFF", "BMP"}
 
-app = FastAPI(title="Smart OCR AI Service", version="1.0.0")
+app = FastAPI(title="Smart OCR AI Service", version="1.0.1")
 _ocr_instance: Any | None = None
 _ocr_lock = Lock()
 _predict_lock = Lock()
@@ -45,11 +45,13 @@ def get_ocr() -> Any:
                 logger.info("Initializing PaddleOCR; first request may take time")
                 _ocr_instance = PaddleOCR(
                     lang=OCR_LANG,
+                    device="cpu",
+                    enable_mkldnn=False,
                     use_doc_orientation_classify=False,
                     use_doc_unwarping=False,
                     use_textline_orientation=False,
                 )
-                logger.info("PaddleOCR initialized")
+                logger.info("PaddleOCR initialized (CPU, oneDNN disabled)")
     return _ocr_instance
 
 
@@ -94,8 +96,7 @@ def extract_lines(result: Any) -> list[dict[str, Any]]:
 
 
 def run_ocr(image_path: str) -> dict[str, Any]:
-    # PaddleOCR pipelines can hold mutable predictor state; serialize inference
-    # within one process until a measured, thread-safe worker strategy is chosen.
+    # Serialize predictor use until a measured, thread-safe worker strategy exists.
     with _predict_lock:
         results = get_ocr().predict(image_path)
     lines: list[dict[str, Any]] = []
