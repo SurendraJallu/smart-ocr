@@ -19,6 +19,13 @@ spring:
     multipart:
       max-file-size: ${MAX_UPLOAD_BYTES:10485760}
       max-request-size: ${MAX_REQUEST_BYTES:11MB}
+ocr:
+  provider: ${OCR_PROVIDER:paddle}
+  tesseract:
+    command: ${TESSERACT_COMMAND:tesseract}
+    language: ${TESSERACT_LANGUAGE:eng}
+    page-segmentation-mode: ${TESSERACT_PSM:3}
+    timeout: ${TESSERACT_TIMEOUT:120s}
 ai-service:
   base-url: ${SMART_OCR_AI_SERVICE_URL:http://localhost:8001}
   connect-timeout: 5s
