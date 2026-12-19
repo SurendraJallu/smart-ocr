@@ -1,0 +1,24 @@
+# Java / Maven
+**/target/
+*.class
+*.log
+.idea/
+*.iml
+
+# Python
+**/.venv/
+**/__pycache__/
+.pytest_cache/
+.coverage
+.env
+
+# Flutter / Dart
+**/.dart_tool/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/pubspec.lock
+
+# OS
+.DS_Store
+Thumbs.db
