@@ -1,4 +1,5 @@
 import logging
+from importlib.metadata import PackageNotFoundError, version
 import os
 import tempfile
 from pathlib import Path
@@ -111,11 +112,21 @@ def run_ocr(image_path: str) -> dict[str, Any]:
 
 
 @app.get("/health")
+def _package_version(package: str) -> str | None:
+    try:
+        return version(package)
+    except PackageNotFoundError:
+        return None
+
+
+@app.get("/health")
 def health() -> dict[str, Any]:
     return {
         "service": "smart-ocr-ai-service",
         "status": "UP",
         "ocrModelLoaded": _ocr_instance is not None,
+        "paddleVersion": _package_version("paddlepaddle"),
+        "paddleOcrVersion": _package_version("paddleocr"),
     }
 
 
