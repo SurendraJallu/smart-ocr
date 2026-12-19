@@ -21,6 +21,13 @@ class OcrControllerTest {
     @MockBean OcrService ocrService;
 
     @Test
+    void missingImagePartReturnsBadRequest() throws Exception {
+        mockMvc.perform(multipart("/api/v1/ocr/recognize"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("MISSING_FILE"));
+    }
+
+    @Test
     void recognizeAcceptsMultipartImage() throws Exception {
         when(ocrService.recognize(any())).thenReturn(new OcrRecognitionResponse(
                 UUID.randomUUID(), "Hello OCR", "en", "PaddleOCR", List.of()));
