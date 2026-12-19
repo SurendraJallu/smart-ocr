@@ -3,6 +3,7 @@ package com.smartocr.ocr;
 import java.time.Duration;
 import java.util.List;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpEntity;
@@ -18,6 +19,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 @Component
+@ConditionalOnProperty(name = "ocr.provider", havingValue = "paddle", matchIfMissing = true)
 public class PaddleOcrClient implements OcrProvider {
     private final RestTemplate restTemplate;
     private final String baseUrl;
