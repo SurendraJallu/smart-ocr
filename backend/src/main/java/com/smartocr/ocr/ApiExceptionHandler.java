@@ -50,6 +50,25 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                 .body(Map.of("error", "OCR_PROVIDER_ERROR", "message", "OCR AI service is unavailable or failed"));
     }
+     @ExceptionHandler(OcrRecordNotFoundException.class)
+        public ResponseEntity<Map<String, String>> recordNotFound(
+                OcrRecordNotFoundException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of(
+                            "error", "OCR_RECORD_NOT_FOUND",
+                            "message", "OCR record was not found"
+                    ));
+     }
+
+     @ExceptionHandler(IllegalArgumentException.class)
+        public ResponseEntity<Map<String, String>> invalidRequest(
+                IllegalArgumentException ex) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                            "error", "INVALID_REQUEST",
+                            "message", ex.getMessage()
+                    ));
+    }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> unexpected(Exception ex) {
