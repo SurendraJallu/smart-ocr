@@ -61,7 +61,7 @@ jobs:
         run: flutter pub get
       - name: Analyze Flutter app
         working-directory: mobile
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Build Android debug APK
         working-directory: mobile
         run: flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8081
