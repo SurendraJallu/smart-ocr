@@ -54,6 +54,8 @@ jobs:
           cp -R /tmp/smart_ocr_mobile_platforms/android mobile/android
           cp -R /tmp/smart_ocr_mobile_platforms/ios mobile/ios
           cp /tmp/smart_ocr_mobile_platforms/.metadata mobile/.metadata
+      - name: Apply local-development mobile permissions
+        run: python mobile/scripts/patch_dev_platforms.py
       - name: Resolve Flutter packages
         working-directory: mobile
         run: flutter pub get
