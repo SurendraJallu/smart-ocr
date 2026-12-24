@@ -9,6 +9,13 @@ on:
     branches: [main, rebuild/clean-smart-ocr-v1]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Backend URL reachable from the Android phone (for example http://192.168.0.5:8081)"
+        required: false
+        type: string
+        default: "http://10.0.2.2:8081"
 
 jobs:
   backend:
@@ -64,7 +71,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Build Android debug APK
         working-directory: mobile
-        run: flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8081
+        run: flutter build apk --debug --dart-define=API_BASE_URL=${{ inputs.api_base_url || 'http://10.0.2.2:8081' }}
       - name: Upload Android debug APK
         uses: actions/upload-artifact@v4
         with:
