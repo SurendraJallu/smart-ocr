@@ -1,0 +1,9 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+paddleocr>=3.0,<4
+# PaddlePaddle 3.2.2 avoids the 3.3.x CPU oneDNN PIR conversion regression.
+paddlepaddle==3.2.2
+pillow>=10,<13
+python-multipart>=0.0.9
+pytest>=8,<10
+httpx>=0.27,<1
