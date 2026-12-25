@@ -116,7 +116,7 @@ class Home extends StatelessWidget {
       Container(padding:const EdgeInsets.all(22),decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),
         gradient:const LinearGradient(colors:[Color(0xFF1769E0),Color(0xFF0745B8)],begin:Alignment.topLeft,end:Alignment.bottomRight)),
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          const Text('Your documents,\\nready to be understood.',style:TextStyle(color:Colors.white,fontSize:24,height:1.2,fontWeight:FontWeight.w800)),
+          const Text('Your documents, ready to be understood.',style:TextStyle(color:Colors.white,fontSize:24,height:1.2,fontWeight:FontWeight.w800)),
           const SizedBox(height:10),Text('Turn pages and photos into searchable text.',style:TextStyle(color:Colors.white.withOpacity(.9))),
           const SizedBox(height:22),Row(children:[
             Expanded(child:FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:Colors.white,foregroundColor:const Color(0xFF104FBF),padding:const EdgeInsets.symmetric(vertical:15)),
