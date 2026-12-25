@@ -1,0 +1,83 @@
+name: Smart OCR clean rebuild CI
+
+concurrency:
+  group: smart-ocr-clean-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main, rebuild/clean-smart-ocr-v1]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Backend URL reachable from the Android phone (for example http://192.168.0.5:8081)"
+        required: false
+        type: string
+        default: "http://10.0.2.2:8081"
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Install Tesseract for provider integration tests
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+      - name: Verify Spring Boot API
+        working-directory: backend
+        run: mvn -B clean verify
+
+  ai-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install fastapi pillow python-multipart pytest httpx
+      - name: Test FastAPI service
+        working-directory: ai-service
+        run: PYTHONPATH=. pytest -q
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate native runner folders
+        run: |
+          flutter create --project-name smart_ocr_mobile --org com.smartocr --platforms=android,ios /tmp/smart_ocr_mobile_platforms
+          cp -R /tmp/smart_ocr_mobile_platforms/android mobile/android
+          cp -R /tmp/smart_ocr_mobile_platforms/ios mobile/ios
+          cp /tmp/smart_ocr_mobile_platforms/.metadata mobile/.metadata
+      - name: Apply local-development mobile permissions
+        run: python mobile/scripts/patch_dev_platforms.py
+      - name: Resolve Flutter packages
+        working-directory: mobile
+        run: flutter pub get
+      - name: Analyze Flutter app
+        working-directory: mobile
+        run: flutter analyze --no-fatal-infos
+      - name: Build Android debug APK
+        working-directory: mobile
+        run: flutter build apk --debug --dart-define=API_BASE_URL=${{ inputs.api_base_url || 'http://10.0.2.2:8081' }}
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-ocr-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
